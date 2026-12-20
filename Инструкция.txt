@@ -1,0 +1,22 @@
+КОНТРОЛЬ ОСТАТКОВ И РЕКЛАМНОГО БЮДЖЕТА — ЭП. 80
+
+Комплект: compose.yml, Dockerfile, core.py, guard.py, schema.sql, init_env.py, demo_client.py, test_core.py, stock_guard_n8n.json, .env.example, cloudflared.example.yml, QUICKSTART.md.
+
+1. На отдельном тестовом Linux VPS с Docker Compose и Python 3.10+ распакуйте архив и запустите:
+   python3 init_env.py
+   docker compose up -d --build
+2. Откройте n8n http://127.0.0.1:5678 через локальный доступ или SSH-туннель. Импортируйте stock_guard_n8n.json. Создайте HTTP Header Auth с заголовком Authorization и значением Bearer <GUARD_API_TOKEN из .env>, назначьте узлу проверки. Выполните ручную проверку.
+3. python3 demo_client.py status — состояние двух условных товаров. python3 demo_client.py zero — нулевой остаток, python3 demo_client.py check — замер. Не менее 60 с между двумя принятыми нулевыми замерами. Проверка подтвердит паузу только DEMO-001, вторая рекламная запись останется активной.
+4. python3 demo_client.py expensive — новая закупка с низкой маржой. python3 demo_client.py check — удержание паузы; команда approve --revision N или разрешенный Telegram /approve SKU N дают ручной допуск именно версии N. При изменении данных нужен новый допуск.
+5. python3 demo_client.py restore — нормальная маржа и наличие, следующая проверка возобновит только рекламу, которую остановил контроллер.
+6. Telegram и Cloudflare Tunnel настраиваются опционально. Подробности и команды в QUICKSTART.md.
+
+25 локальных тестов логики: python3 -m unittest -v test_core.py. Workflow прошел валидатор n8n. Это демонстрационный шаблон с симулятором рекламного кабинета. Docker/БД/n8n/Telegram на живом VPS и реальный API рекламной площадки не проверялись. Для боевого использования необходимы адаптер, проверка свежести снимков, права, точное соответствие SKU объявлению и подтверждение результата. Секреты из .env храните локально. Цифры ущерба — оценка, пример.
+
+ИСХОДНИКИ
+https://github.com/Kavilucky/ep80-stock-ad-guard-hybrid
+git clone https://github.com/Kavilucky/ep80-stock-ad-guard-hybrid
+
+Резервные копии данных и конфигураций: правило 3-2-1. VPS и рекламные расходы могут оплачиваться отдельно.
+Канал: @ByteAutomate_AI. Вопросы и внедрение под ключ: @konstantin_100.
+VPS: https://timeweb.cloud/r/nf413716 (партнёрская ссылка: автор получает вознаграждение; условия проверяйте при заказе).

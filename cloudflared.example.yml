@@ -1,0 +1,9 @@
+# Опционально: cloudflared работает на хосте, доступ только к пути приема остатков.
+# Свой tunnel UUID, hostname и credentials-file укажите после создания туннеля.
+tunnel: YOUR_TUNNEL_UUID
+credentials-file: /etc/cloudflared/YOUR_TUNNEL_UUID.json
+ingress:
+  - hostname: stock.example.invalid
+    path: ^/inventory/snapshot$
+    service: http://127.0.0.1:18080
+  - service: http_status:404
